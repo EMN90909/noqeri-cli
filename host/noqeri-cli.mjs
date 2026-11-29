@@ -8,12 +8,12 @@ import { apiBase, sha256Archive } from './registry-client.mjs'
 const base = () => apiBase()
 const usage = () => `noqeri <command> [arguments]
 
-  search <query>       Search the public or Supabase private registry
+  search <query>       Search the public Nodules package index
   add <namespace/name> Resolve and install package + transitive deps
   install              Install declared project dependencies and write noqeri.lock
   resolve              Verify transitive DAG and print pinned noqeri.lock summary
   pack [dir] [--out f] Pack a verified deterministic gzip+ustar .ndl archive
-  publish ...          Upload an .ndl archive to the private registry
+  publish ...          Upload an .ndl archive to a Nodules server
   check|run|build|build-exe|test|pkg|doctor|manifest|lock|audit|format|new|lsp
                        Delegate directly to the system Noqeri compiler CLI
 `
@@ -124,8 +124,8 @@ export async function search(query, fetchImpl = globalThis.fetch) {
 
 export async function publish(options, fetchImpl = globalThis.fetch) {
   const token = options.token || process.env.NOQERI_REGISTRY_TOKEN || process.env.NOQERI_PUBLISH_TOKEN
-  const privateUrl = (options.privateUrl || process.env.NOQERI_PRIVATE_REGISTRY_URL || '').replace(/\/$/, '')
-  if (!token || !privateUrl) throw new Error('NOQERI_PUBLISH_TOKEN and NOQERI_PRIVATE_REGISTRY_URL are required')
+  const privateUrl = (options.nodulesUrl || options.privateUrl || process.env.NOQERI_NODULES_URL || process.env.NOQERI_PRIVATE_REGISTRY_URL || '').replace(/\/$/, '')
+  if (!token || !privateUrl) throw new Error('NOQERI_PUBLISH_TOKEN and NOQERI_NODULES_URL are required')
   const bytes = await readFile(resolve(options.archive))
   const archiveSha256 = createHash('sha256').update(bytes).digest('hex')
   const payload = {
@@ -135,7 +135,7 @@ export async function publish(options, fetchImpl = globalThis.fetch) {
     archive_sha256: archiveSha256,
     archive_base64: bytes.toString('base64')
   }
-  const response = await fetchImpl(privateUrl + '/v1/publish', { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' }, body: JSON.stringify(payload) })
+  const response = await fetchImpl(privateUrl + '/v1/publish', { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json', 'x-noqeri-client': '0.1.5.2' }, body: JSON.stringify(payload) })
   const body = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(body.error || `publish failed: ${response.status}`)
   return body

@@ -1,4 +1,4 @@
-# noqeri-cli
+# noqeri-cli / Nodules client 0.1.5.2
 
 A Noqeri cli library for Noqeri edition 2026. The source stays portable; host-dependent operations are exposed only through explicit, validated extern boundaries.
 
@@ -16,5 +16,5 @@ noqeri check src/cli.noqeri
 noqeri test tests
 ```
 
-The canonical distribution archive is a deterministic `.ndl` tar.gz containing this manifest, source, docs, and tests.
+The canonical distribution archive is a deterministic `.ndl` tar.gz containing this manifest, source, docs, and tests. `.ndl` means Nodule: a deterministic Noqeri package archive.
 

@@ -1,20 +1,21 @@
 # noqeri-cli
 
 The Noqeri library package supplies portable argument helpers. The SDK's native
-`noqeri pkg` commands are the canonical registry client; the host integration
+`noqeri pkg` commands are the canonical Nodules client; the host integration
 in `host/` remains a compatibility adapter and uses the same Nodule (`.ndl`)
 format.
 
 ## Commands
 
-Set NOQERI_REGISTRY_API_URL to the public registry API.
+Set `NOQERI_NODULES_URL` to the Nodules API. `NOQERI_REGISTRY_API_URL` remains
+an accepted compatibility alias.
 
 - noqeri search json
 - noqeri add noqeri/json
 - noqeri install
-- noqeri publish --private-url URL --token TOKEN --archive package.ndl --namespace noqeri --name json --version 1.0.0 --entry src/json.noqeri
+- noqeri publish --nodules-url URL --token TOKEN --archive package.ndl --namespace noqeri --name json --version 0.1.5.2 --entry src/json.noqeri
 
-Publishing sends the canonical .ndl bytes to the private Supabase Edge Function. Tokens are bearer credentials and never stored by this CLI.
+Publishing sends the canonical `.ndl` bytes to the Nodules `/v1/publish` endpoint. The server may persist metadata in Supabase and archives in object storage/CDN; the CLI never stores bearer tokens.
 
 For package authors using the native SDK:
 

@@ -68,8 +68,8 @@ function packageAlias(coordinate) { return coordinate.split('/')[1].replace(/-/g
 
 export function createPackageManager(options = {}) {
   const home = resolve(options.home || process.env.NOQERI_HOME || join(homedir(), '.noqeri'))
-  const cacheRoot = join(home, 'cache', 'registry-v1')
-  const registryUrl = () => apiBase(options.apiBase || process.env.NOQERI_REGISTRY_API_URL)
+  const cacheRoot = join(home, 'cache', 'nodules-v1')
+  const registryUrl = () => apiBase(options.apiBase || process.env.NOQERI_NODULES_URL || process.env.NOQERI_REGISTRY_API_URL)
   const offline = options.offline ?? (process.env.NOQERI_OFFLINE === '1')
   const fetchImpl = options.fetchImpl || globalThis.fetch
   if (!fetchImpl && !offline) throw new Error('fetch capability unavailable')
@@ -186,7 +186,7 @@ export function createPackageManager(options = {}) {
     try { return await verifyCachedPackage(target, coordinate, release.version) } catch {}
     const url = registryUrl() + '/v1/packages/' + namespace + '/' + name + '/' + release.version
     const metadata = await jsonFrom(url)
-    if (metadata.version !== release.version || metadata.yanked || !INTEGRITY.test(metadata.archiveIntegrity || '') || (release.archiveIntegrity && release.archiveIntegrity !== metadata.archiveIntegrity)) throw new Error('invalid Registry release metadata')
+    if (metadata.version !== release.version || metadata.yanked || !INTEGRITY.test(metadata.archiveIntegrity || '') || (release.archiveIntegrity && release.archiveIntegrity !== metadata.archiveIntegrity)) throw new Error('invalid Nodules release metadata')
     const archive = await responseBytes(url + '/download', maxBytes)
     const unpacked = decodeArchive(archive, metadata.archiveIntegrity)
     if (metadata.entry !== unpacked.entry) throw new Error('Registry entry mismatch')
