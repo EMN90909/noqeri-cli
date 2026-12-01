@@ -11,7 +11,7 @@ Set `NOQERI_NODULES_URL` to the Nodules API. `NOQERI_REGISTRY_API_URL` remains
 an accepted compatibility alias.
 
 - noqeri search json
-- noqeri add noqeri/json
+- noqeri add noqeri/jot
 - noqeri install
 - noqeri publish --nodules-url URL --token TOKEN --archive package.ndl --namespace noqeri --name json --version 0.1.5.2 --entry src/json.noqeri
 
