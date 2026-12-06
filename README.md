@@ -1,20 +1,25 @@
-# noqeri-cli / Nodules client 0.1.5.2
+# noqeri-cli / Nodules client 0.3.0
 
-A Noqeri cli library for Noqeri edition 2026. The source stays portable; host-dependent operations are exposed only through explicit, validated extern boundaries.
+The portable Noqeri command-line client and package manager. It can validate, build, test, package, install and publish Noqeri projects and `.ndl` Nodules.
 
-## Layout
+## Build an installable CLI
 
-- `package.noqeri`: canonical package manifest.
-- `src/cli.noqeri`: exported library source.
-- `tests/release_smoke.noqeri`: deterministic source-level smoke fixture.
-- `API_REFERENCE.md`: public API and host-boundary notes.
+The build target produces a native executable for the selected device target:
 
-Run the smoke fixture with the Noqeri compiler available in the SDK:
+    make build TARGET=x86_64-linux
+    make install PREFIX=$HOME/.local
+    noqeri --version
 
-```sh
-noqeri check src/cli.noqeri
-noqeri test tests
-```
+Use `TARGET` values supported by the installed Noqeri SDK (for example `x86_64-linux`, `aarch64-linux`, `x86_64-macos`, or `aarch64-macos`). The output is written to `dist/noqeri` and can be copied to another device with the same target ABI.
 
-The canonical distribution archive is a deterministic `.ndl` tar.gz containing this manifest, source, docs, and tests. `.ndl` means Nodule: a deterministic Noqeri package archive.
+For cross-device release builds:
 
+    make release TARGET=aarch64-linux
+
+## Development
+
+    noqeri check src/cli.noqeri
+    noqeri test tests
+    make package
+
+The canonical distribution archive is a deterministic `.ndl` tar.gz containing the manifest, source, docs and tests.
