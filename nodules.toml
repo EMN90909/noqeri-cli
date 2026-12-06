@@ -1,5 +1,6 @@
 format = "ndl-1"
-toolchain = "0.1.5.2"
+toolchain = "0.1.5.6"
 manifest = "package.noqeri"
 server_protocol = "nodules-v1"
 archive_extension = ".ndl"
+package_version = "0.3.0"
