@@ -6,15 +6,15 @@ import { createPackageManager } from './package-manager-v1.mjs'
 import { apiBase, sha256Archive } from './registry-client.mjs'
 
 const base = () => apiBase()
-const usage = () => `noqeri <command> [arguments]
+const usage = () => `cli <command> [arguments]
 
-  search <query>       Search the public Nodules package index
+  search <query>       Search the public Stashes package index
   add <namespace/name> Resolve and install package + transitive deps
   install              Install declared project dependencies and write noqeri.lock
   resolve              Verify transitive DAG and print pinned noqeri.lock summary
-  pack [dir] [--out f] Pack a verified deterministic gzip+ustar .ndl archive
-  publish ...          Upload an .ndl archive to a Nodules server
-  check|run|build|build-exe|test|pkg|doctor|manifest|lock|audit|format|new|lsp
+  pack [dir] [--out f] Pack a verified deterministic gzip+ustar .stash archive
+  publish ...          Upload a .stash archive to a Stashes server
+  check|run|build|build-exe|test|pkg|stash|doctor|manifest|lock|audit|format|new|lsp
                        Delegate directly to the system Noqeri compiler CLI
 `
 
@@ -22,7 +22,7 @@ const SYSTEM_COMMANDS = new Set([
   'new', 'lex', 'check', 'nir', 'run', 'build', 'build-exe', 'emit-c',
   'nqri', 'bootstrap-seed', 'web', 'ai', 'shader', 'db', 'sql', 'stress',
   'assemble', 'link', 'targets', 'format', 'manifest', 'lock', 'audit',
-  'test', 'doctor', 'release-check', 'lsp', 'pkg', '--version', 'version'
+  'test', 'doctor', 'release-check', 'lsp', 'pkg', 'stash', 'stashes', '--version', 'version'
 ])
 
 export function resolveNoqeriBinary() {
@@ -82,7 +82,7 @@ function gzipStored(bytes) {
 }
 async function collectPackFiles(dir, baseDir = dir, result = []) {
   for (const entry of (await readdir(dir, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
-    if (entry.name === '.git' || entry.name === 'nodules' || entry.name === 'dist' || entry.name === 'node_modules') continue
+    if (entry.name === '.git' || entry.name === 'stashes' || entry.name === 'nodules' || entry.name === 'dist' || entry.name === 'node_modules') continue
     const abs = join(dir, entry.name)
     if (entry.isDirectory()) await collectPackFiles(abs, baseDir, result)
     else if ((await stat(abs)).isFile()) {
@@ -107,13 +107,13 @@ export async function packPackage(dir = process.cwd(), outPath = '') {
     tarParts.push(tarHeader(f.name, f.bytes.length), f.bytes, Buffer.alloc((512 - (f.bytes.length % 512)) % 512))
   }
   tarParts.push(Buffer.alloc(1024))
-  const ndl = gzipStored(Buffer.concat(tarParts))
+  const stash = gzipStored(Buffer.concat(tarParts))
   const shortName = name.split('/')[1] || name
-  const dest = resolve(outPath || join(root, 'dist', `noqeri-${shortName}-${version}.ndl`))
+  const dest = resolve(outPath || join(root, 'dist', `noqeri-${shortName}-${version}.stash`))
   await mkdir(dirname(dest), { recursive: true })
-  await writeFile(dest, ndl)
-  const integrity = sha256Archive(ndl)
-  return { name, version, entry, archive: dest, bytes: ndl.byteLength, integrity }
+  await writeFile(dest, stash)
+  const integrity = sha256Archive(stash)
+  return { name, version, entry, archive: dest, bytes: stash.byteLength, integrity }
 }
 
 export async function search(query, fetchImpl = globalThis.fetch) {
@@ -124,18 +124,19 @@ export async function search(query, fetchImpl = globalThis.fetch) {
 
 export async function publish(options, fetchImpl = globalThis.fetch) {
   const token = options.token || process.env.NOQERI_REGISTRY_TOKEN || process.env.NOQERI_PUBLISH_TOKEN
-  const privateUrl = (options.nodulesUrl || options.privateUrl || process.env.NOQERI_NODULES_URL || process.env.NOQERI_PRIVATE_REGISTRY_URL || '').replace(/\/$/, '')
-  if (!token || !privateUrl) throw new Error('NOQERI_PUBLISH_TOKEN and NOQERI_NODULES_URL are required')
+  const privateUrl = (options.stashesUrl || options.nodulesUrl || options.privateUrl || process.env.NOQERI_STASHES_URL || process.env.NOQERI_NODULES_URL || process.env.NOQERI_PRIVATE_REGISTRY_URL || '').replace(/\/$/, '')
+  if (!token || !privateUrl) throw new Error('NOQERI_PUBLISH_TOKEN and NOQERI_STASHES_URL are required')
   const bytes = await readFile(resolve(options.archive))
   const archiveSha256 = createHash('sha256').update(bytes).digest('hex')
   const payload = {
     namespace: options.namespace, name: options.name, version: options.version,
-    entry: options.entry, description: options.description || '',
+    entry: options.entry, license: options.license || 'MIT OR Apache-2.0',
+    description: options.description || '',
     repository_url: options.repositoryUrl || undefined,
     archive_sha256: archiveSha256,
     archive_base64: bytes.toString('base64')
   }
-  const response = await fetchImpl(privateUrl + '/v1/publish', { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json', 'x-noqeri-client': '0.1.5.2' }, body: JSON.stringify(payload) })
+  const response = await fetchImpl(privateUrl + '/v1/publish', { method: 'POST', headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json', 'x-noqeri-client': '0.1.5.6' }, body: JSON.stringify(payload) })
   const body = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(body.error || `publish failed: ${response.status}`)
   return body

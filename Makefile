@@ -12,16 +12,16 @@ check:
 
 build: check
 	mkdir -p $(DIST)
-	$(NOQERI) build-exe src/cli.noqeri --target $(TARGET) --output $(DIST)/noqeri
+	$(NOQERI) build-exe src/cli.noqeri --target $(TARGET) --output $(DIST)/cli
 
 release: build package
 
 install: build
-	install -Dm755 $(DIST)/noqeri $(PREFIX)/bin/noqeri
+	install -Dm755 $(DIST)/cli $(PREFIX)/bin/cli
 
 package:
 	mkdir -p $(DIST)
-	node host/noqeri-cli.mjs pack . --out $(DIST)/noqeri-cli-0.3.0.ndl
+	node host/noqeri-cli.mjs pack . --out $(DIST)/cli-0.3.0.stash
 
 clean:
 	rm -rf $(DIST)
