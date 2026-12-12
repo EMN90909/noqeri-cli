@@ -12,7 +12,7 @@ check:
 
 build: check
 	mkdir -p $(DIST)
-	$(NOQERI) build-exe src/cli.noqeri --target $(TARGET) --output $(DIST)/cli
+	$(NOQERI) build-exe src/cli.noqeri $(DIST)/cli --target $(TARGET)
 
 release: build package
 
