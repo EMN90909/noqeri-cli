@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 module noqeri.cli
 
+// Usage output is implemented by the compiler's portable print builtin.
+export function cliWriteLine(value: string): bool { print(value) return true }
+// Legacy host-only raw output; no portable caller depends on it.
 extern function cliWrite(value: string): bool
-extern function cliWriteLine(value: string): bool
 
 export function cliFlagPresent(args: []string, flag: string): bool {
     if textLength(flag) == 0 { return false }
